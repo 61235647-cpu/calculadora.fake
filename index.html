@@ -111,6 +111,20 @@
       animation: fire-tongue 1.15s ease-out forwards;
       z-index: 4;
     }
+    .flame-art {
+      position: absolute; left: 50%; top: 50%; z-index: 5;
+      width: min(34vw, 180px); height: auto; object-fit: contain;
+      transform: translate(-50%, -50%) scale(.25);
+      filter: drop-shadow(0 0 22px #ff5a00);
+      animation: flame-art-pop 1.5s cubic-bezier(.12,.7,.2,1) forwards;
+      pointer-events: none;
+    }
+    @keyframes flame-art-pop {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(.15); }
+      18% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+      55% { opacity: 1; transform: translate(-50%, -50%) scale(1.3); }
+      100% { opacity: 0; transform: translate(-50%, -70%) scale(1.8); }
+    }
     .spark, .debris {
       position: absolute; left: 50%; top: 50%; border-radius: 50%;
       animation: particle 1.05s cubic-bezier(.12,.6,.2,1) forwards;
@@ -249,6 +263,17 @@
           '<div class="flash"></div><div class="shockwave"></div>' +
           '<div class="flame"></div>' + fire +
           '<div class="blast"></div><div class="blast secondary"></div>' + sparks + debris;
+        // Cargar la ilustración de fuego proporcionada y superponerla a la explosión.
+        fetch('flame-image.b64')
+          .then(response => { if (!response.ok) throw new Error('No se pudo cargar la imagen'); return response.text(); })
+          .then(encoded => {
+            const flameImage = document.createElement('img');
+            flameImage.className = 'flame-art';
+            flameImage.alt = '';
+            flameImage.src = 'data:image/png;base64,' + encoded.trim();
+            explosion.appendChild(flameImage);
+          })
+          .catch(() => {});
         setTimeout(() => {
           calculator.hidden = true;
           after.hidden = false;
