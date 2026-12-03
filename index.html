@@ -16,11 +16,19 @@
       box-shadow: 8px 8px 0 #111; position: relative;
       transition: opacity .15s ease;
     }
-    .calculator.destroying { animation: break-apart .85s ease-in forwards; pointer-events: none; }
+    .calculator.destroying { animation: break-apart 1.25s cubic-bezier(.2,.7,.3,1) forwards; pointer-events: none; }
+    body.shaking { animation: screen-shake .55s linear; }
+    @keyframes screen-shake {
+      0%,100% { transform: translate(0,0); }
+      10%,30%,50%,70%,90% { transform: translate(-7px,4px) rotate(-.5deg); }
+      20%,40%,60%,80% { transform: translate(7px,-4px) rotate(.5deg); }
+    }
     @keyframes break-apart {
       0% { transform: rotate(0) scale(1); opacity: 1; filter: none; }
-      25% { transform: rotate(-2deg) scale(1.02); }
-      100% { transform: rotate(9deg) scale(.72) translateY(80px); opacity: 0; filter: blur(5px); }
+      12% { transform: rotate(-3deg) scale(1.06); }
+      28% { transform: rotate(3deg) scale(.98) translateY(-8px); }
+      52% { transform: rotate(-8deg) scale(1.08) translateY(-22px); opacity: 1; filter: brightness(1.8); }
+      100% { transform: rotate(18deg) scale(.35) translate(35px,110px); opacity: 0; filter: blur(12px) brightness(2); }
     }
     h1 { font-size: 17px; font-weight: 600; margin: 0 0 18px; letter-spacing: -.4px; }
     .display {
@@ -51,47 +59,73 @@
     .after { text-align: center; }
     .explosion {
       position: fixed; inset: 0; z-index: 5; display: grid; place-items: center;
-      pointer-events: none; overflow: hidden;
+      pointer-events: none; overflow: hidden; background: rgba(20,12,5,0);
     }
     .explosion[hidden] { display: none; }
+    .flash {
+      position: absolute; inset: 0; background: #fff4c2;
+      animation: flash .55s ease-out forwards;
+    }
+    .shockwave {
+      position: absolute; width: 30px; height: 30px; border: 12px solid #ffb12b;
+      border-radius: 50%; box-shadow: 0 0 35px #ff4b00;
+      animation: shockwave .9s ease-out forwards;
+    }
     .blast {
-      position: relative; width: 40px; height: 40px; border-radius: 50%;
-      background: #fff4a3; box-shadow: 0 0 18px 12px #ffb000, 0 0 55px 30px #ff4b00;
-      animation: blast .85s ease-out forwards;
+      position: absolute; width: 90px; height: 90px; border-radius: 50%;
+      background: radial-gradient(circle, #fffde0 0 8%, #fff06b 20%, #ff9b16 43%, #ed3300 62%, transparent 72%);
+      filter: drop-shadow(0 0 25px #ff5a00);
+      animation: blast 1.05s cubic-bezier(.12,.7,.2,1) forwards;
     }
-    .blast::before, .blast::after {
-      content: ""; position: absolute; inset: -28px; border-radius: 50%;
-      background: radial-gradient(circle, #fff6b0 0 12%, #ffb000 25%, #ff4b00 48%, transparent 70%);
-      animation: fireball .9s ease-out forwards;
-    }
-    .blast::after { inset: -65px; opacity: .7; animation-delay: .08s; }
+    .blast.secondary { width: 65px; height: 65px; animation-delay: .16s; }
     .flame {
-      position: absolute; left: 50%; bottom: 50%; width: 110px; height: 190px;
-      transform: translateX(-50%); border-radius: 50% 50% 35% 35%;
-      background: linear-gradient(to top, #ff2d00, #ff8a00 48%, #ffe66b 78%, transparent);
-      filter: blur(5px); animation: flames .8s ease-out forwards;
+      position: absolute; left: 50%; top: 50%; width: 170px; height: 250px;
+      border-radius: 50% 50% 35% 35%;
+      background: radial-gradient(ellipse at 50% 75%, #fff8a5 0 9%, #ffb21c 28%, #ff4b00 58%, transparent 72%);
+      filter: blur(7px); transform-origin: center bottom;
+      animation: flames 1.25s ease-out forwards;
+    }
+    .flame.f2 { width: 120px; height: 205px; animation-delay: .12s; transform: translate(-65px,-35px) rotate(-24deg); }
+    .flame.f3 { width: 130px; height: 220px; animation-delay: .2s; transform: translate(-5px,-40px) rotate(24deg); }
+    .spark, .debris {
+      position: absolute; left: 50%; top: 50%; border-radius: 50%;
+      animation: particle 1.05s cubic-bezier(.12,.6,.2,1) forwards;
     }
     .spark {
-      position: absolute; left: 50%; top: 50%; width: 7px; height: 24px;
-      border-radius: 50%; background: #ff8a00; box-shadow: 0 0 10px #ff3d00;
-      transform: rotate(var(--angle)); animation: spark .8s ease-out forwards;
+      width: 6px; height: 22px; background: #ffcf43;
+      box-shadow: 0 0 12px #ff4b00;
+      transform: rotate(var(--angle));
+    }
+    .debris {
+      width: 12px; height: 8px; border-radius: 2px;
+      background: #242424; box-shadow: 0 0 8px #ff7a00;
+      animation-name: debris-fly;
+    }
+    @keyframes flash { 0% { opacity: .95; } 100% { opacity: 0; } }
+    @keyframes shockwave {
+      0% { transform: scale(.2); opacity: 1; }
+      100% { transform: scale(23); opacity: 0; }
     }
     @keyframes blast {
-      0% { transform: scale(.1); opacity: 0; }
-      25% { transform: scale(1.6); opacity: 1; }
-      100% { transform: scale(0); opacity: 0; }
-    }
-    @keyframes fireball {
-      0% { transform: scale(.1); opacity: 1; }
-      100% { transform: scale(3.5); opacity: 0; }
+      0% { transform: scale(.05); opacity: 0; }
+      18% { transform: scale(1.7); opacity: 1; }
+      100% { transform: scale(5.5); opacity: 0; }
     }
     @keyframes flames {
-      0% { transform: translateX(-50%) scale(.2); opacity: 1; }
-      100% { transform: translateX(-50%) scale(2.1); opacity: 0; }
+      0% { opacity: 1; scale: .25 .3; }
+      45% { opacity: .95; scale: 1.7 1.5; }
+      100% { opacity: 0; scale: 2.7 .2; }
     }
-    @keyframes spark {
-      0% { translate: 0 0; opacity: 1; }
-      100% { translate: 0 -190px; opacity: 0; }
+    @keyframes particle {
+      0% { transform: translate(0,0) rotate(var(--angle)); opacity: 1; }
+      100% { transform: translate(var(--dx),var(--dy)) rotate(720deg); opacity: 0; }
+    }
+    @keyframes debris-fly {
+      0% { transform: translate(0,0) rotate(0); opacity: 1; }
+      100% { transform: translate(var(--dx),var(--dy)) rotate(var(--spin)); opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .calculator.destroying, body.shaking, .explosion * { animation-duration: .01ms !important; }
     }
     .after p { font-size: 14px; }
   </style>
@@ -115,7 +149,7 @@
     </section>
     <p class="hint">Una calculadora simple. Nada más.</p>
   </main>
-  <div class="explosion" id="explosion" hidden aria-hidden="true"><div class="flame"></div><div class="blast"></div></div>
+  <div class="explosion" id="explosion" hidden aria-hidden="true"></div>
   <div class="after" id="after" hidden>
     <p>La suma destruyó la calculadora.</p>
     <button class="again visible" id="again">Volver a construir</button>
@@ -153,10 +187,29 @@
       if (wasAddition && destroyOnAddition) {
         // No mostrar el resultado: la calculadora explota directamente.
         calculator.classList.add('destroying');
+        document.body.classList.add('shaking');
+        explosion.hidden = false;
+        const sparks = Array.from({length: 34}, (_, i) => {
+          const angle = (i / 34) * Math.PI * 2;
+          const distance = 90 + (i % 5) * 34;
+          const dx = Math.cos(angle) * distance;
+          const dy = Math.sin(angle) * distance - 35;
+          return '<i class="spark" style="--angle:' + (i * 10.6) + 'deg;--dx:' + dx + 'px;--dy:' + dy + 'px"></i>';
+        }).join('');
+        const debris = Array.from({length: 14}, (_, i) => {
+          const angle = (i / 14) * Math.PI * 2;
+          const distance = 100 + (i % 4) * 42;
+          return '<i class="debris" style="--dx:' + (Math.cos(angle) * distance) + 'px;--dy:' + (Math.sin(angle) * distance) + 'px;--spin:' + (i * 95) + 'deg"></i>';
+        }).join('');
+        explosion.innerHTML =
+          '<div class="flash"></div><div class="shockwave"></div>' +
+          '<div class="flame"></div><div class="flame f2"></div><div class="flame f3"></div>' +
+          '<div class="blast"></div><div class="blast secondary"></div>' + sparks + debris;
         setTimeout(() => {
           calculator.hidden = true;
           after.hidden = false;
-        }, 850);
+          document.body.classList.remove('shaking');
+        }, 1250);
       } else {
         render();
       }
