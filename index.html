@@ -115,7 +115,8 @@
     </section>
     <p class="hint">Una calculadora simple. Nada más.</p>
   </main>
-  <div class="explosion" id="explosion" hidden aria-hidden="true"><div class="flame"></div><div class="blast"></div></div>\n  <div class="after" id="after" hidden>
+  <div class="explosion" id="explosion" hidden aria-hidden="true"><div class="flame"></div><div class="blast"></div></div>
+  <div class="after" id="after" hidden>
     <p>La suma destruyó la calculadora.</p>
     <button class="again visible" id="again">Volver a construir</button>
   </div>
@@ -123,7 +124,8 @@
     const calculator = document.getElementById('calculator');
     const display = document.getElementById('display');
     const after = document.getElementById('after');
-    const again = document.getElementById('again');\n    const explosion = document.getElementById('explosion');
+    const again = document.getElementById('again');
+    const explosion = document.getElementById('explosion');
     let current = '0', previous = null, operator = null, fresh = false;
 
     function render() { display.textContent = current; }
