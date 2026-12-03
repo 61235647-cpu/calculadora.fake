@@ -148,13 +148,15 @@
       const wasAddition = operator === '+';
       current = String(result);
       previous = null; operator = null; fresh = true;
-      render();
       if (wasAddition && destroyOnAddition) {
+        // No mostrar el resultado: la calculadora explota directamente.
         calculator.classList.add('destroying');
         setTimeout(() => {
           calculator.hidden = true;
           after.hidden = false;
         }, 850);
+      } else {
+        render();
       }
     }
     document.querySelector('.keys').addEventListener('click', event => {
