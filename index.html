@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center;
+      background: #f2f2f2; color: #111; font-family: Arial, Helvetica, sans-serif;
+    }
+    .calculator {
+      width: min(340px, calc(100vw - 32px)); padding: 22px;
+      background: #fff; border: 1px solid #111; border-radius: 4px;
+      box-shadow: 8px 8px 0 #111; position: relative;
+      transition: opacity .15s ease;
+    }
+    .calculator.destroying { animation: break-apart .85s ease-in forwards; pointer-events: none; }
+    @keyframes break-apart {
+      0% { transform: rotate(0) scale(1); opacity: 1; filter: none; }
+      25% { transform: rotate(-2deg) scale(1.02); }
+      100% { transform: rotate(9deg) scale(.72) translateY(80px); opacity: 0; filter: blur(5px); }
+    }
+    h1 { font-size: 17px; font-weight: 600; margin: 0 0 18px; letter-spacing: -.4px; }
+    .display {
+      width: 100%; height: 72px; border: 1px solid #111; border-radius: 2px;
+      margin-bottom: 14px; padding: 12px; display: flex; align-items: end;
+      justify-content: end; overflow: hidden; font-size: 30px; background: #fff;
+      font-variant-numeric: tabular-nums;
+    }
+    .keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    button {
+      height: 56px; border: 1px solid #111; border-radius: 2px;
+      background: #fff; color: #111; font-size: 19px; cursor: pointer;
+      transition: background .12s, color .12s, transform .12s;
+    }
+    button:hover { background: #111; color: #fff; }
+    button:active { transform: scale(.96); }
+    button.operator, button.equal { background: #111; color: #fff; }
+    button.operator:hover, button.equal:hover { background: #444; }
+    button.wide { grid-column: span 2; }
+    .hint { margin: 16px 0 0; font-size: 11px; color: #666; text-align: center; }
+    .again {
+      display: none; margin-top: 18px; padding: 12px 18px; border: 1px solid #111;
+      background: #111; color: #fff; cursor: pointer; font-size: 14px;
+    }
+    .again:hover { background: #fff; color: #111; }
+    .again.visible { display: inline-block; }
+    .after { text-align: center; }
+    .after p { font-size: 14px; }
+  </style>
+</head>
+<body>
+  <main class="calculator" id="calculator" aria-label="Calculadora básica">
+    <h1>Calculadora</h1>
+    <output class="display" id="display" aria-live="polite">0</output>
+    <section class="keys">
+      <button data-action="clear">AC</button>
+      <button data-action="delete">⌫</button>
+      <button class="operator" data-value="÷">÷</button>
+      <button class="operator" data-value="×">×</button>
+      <button data-value="7">7</button><button data-value="8">8</button>
+      <button data-value="9">9</button><button class="operator" data-value="−">−</button>
+      <button data-value="4">4</button><button data-value="5">5</button>
+      <button data-value="6">6</button><button class="operator" data-value="+">+</button>
+      <button data-value="1">1</button><button data-value="2">2</button>
+      <button data-value="3">3</button><button class="equal" data-action="equals">=</button>
+      <button class="wide" data-value="0">0</button><button data-value=".">.</button>
+    </section>
+    <p class="hint">Una calculadora simple. Nada más.</p>
+  </main>
+  <div class="after" id="after" hidden>
+    <p>La suma destruyó la calculadora.</p>
+    <button class="again visible" id="again">Volver a construir</button>
+  </div>
+  <script>
+    const calculator = document.getElementById('calculator');
+    const display = document.getElementById('display');
+    const after = document.getElementById('after');
+    const again = document.getElementById('again');
+    let current = '0', previous = null, operator = null, fresh = false;
+
+    function render() { display.textContent = current; }
+    function enter(value) {
+      if (fresh) { current = value === '.' ? '0.' : value; fresh = false; }
+      else if (value === '.' && current.includes('.')) return;
+      else current = current === '0' && value !== '.' ? value : current + value;
+      render();
+    }
+    function choose(op) {
+      if (operator && !fresh) calculate(false);
+      previous = Number(current); operator = op; fresh = true;
+    }
+    function calculate(destroyOnAddition = true) {
+      if (operator === null || previous === null) return;
+      const a = previous, b = Number(current);
+      let result;
+      if (operator === '+') result = a + b;
+      if (operator === '−') result = a - b;
+      if (operator === '×') result = a * b;
+      if (operator === '÷') result = b === 0 ? 'Error' : a / b;
+      const wasAddition = operator === '+';
+      current = String(result);
+      previous = null; operator = null; fresh = true;
+      render();
+      if (wasAddition && destroyOnAddition) {
+        calculator.classList.add('destroying');
+        setTimeout(() => {
+          calculator.hidden = true;
+          after.hidden = false;
+        }, 850);
+      }
+    }
+    document.querySelector('.keys').addEventListener('click', event => {
+      const button = event.target.closest('button');
+      if (!button) return;
+      const action = button.dataset.action;
+      if (action === 'clear') { current = '0'; previous = null; operator = null; fresh = false; render(); }
+      else if (action === 'delete') { current = current.length > 1 ? current.slice(0, -1) : '0'; render(); }
+      else if (action === 'equals') calculate(true);
+      else if (button.dataset.value) {
+        const value = button.dataset.value;
+        if (['+', '−', '×', '÷'].includes(value)) choose(value);
+        else enter(value);
+      }
+    });
+    again.addEventListener('click', () => {
+      current = '0'; previous = null; operator = null; fresh = false;
+      render(); calculator.classList.remove('destroying');
+      calculator.hidden = false; after.hidden = true;
+    });
+    document.addEventListener('keydown', event => {
+      if (calculator.hidden) return;
+      if (/^[0-9.]$/.test(event.key)) enter(event.key);
+      else if (event.key === 'Enter' || event.key === '=') calculate(true);
+      else if (event.key === 'Escape') { current = '0'; previous = null; operator = null; render(); }
+      else if (event.key === 'Backspace') { current = current.slice(0, -1) || '0'; render(); }
+      else if (event.key === '+') choose('+');
+      else if (event.key === '-') choose('−');
+      else if (event.key === '*') choose('×');
+      else if (event.key === '/') choose('÷');
+    });
+  </script>
+</body>
+</html>
