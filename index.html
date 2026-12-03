@@ -232,11 +232,10 @@
       if (operator === '−') result = a - b;
       if (operator === '×') result = a * b;
       if (operator === '÷') result = b === 0 ? 'Error' : a / b;
-      const wasAddition = operator === '+';
       current = String(result);
       previous = null; operator = null; fresh = true;
-      if (wasAddition && destroyOnAddition) {
-        // No mostrar el resultado: la calculadora explota directamente.
+      if (destroyOnAddition) {
+        // Cualquier operación completada provoca la explosión; no se muestra el resultado.
         calculator.classList.add('destroying');
         document.body.classList.add('shaking');
         explosion.hidden = false;
