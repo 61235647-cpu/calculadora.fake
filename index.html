@@ -47,7 +47,52 @@
     }
     .again:hover { background: #fff; color: #111; }
     .again.visible { display: inline-block; }
+
     .after { text-align: center; }
+    .explosion {
+      position: fixed; inset: 0; z-index: 5; display: grid; place-items: center;
+      pointer-events: none; overflow: hidden;
+    }
+    .explosion[hidden] { display: none; }
+    .blast {
+      position: relative; width: 40px; height: 40px; border-radius: 50%;
+      background: #fff4a3; box-shadow: 0 0 18px 12px #ffb000, 0 0 55px 30px #ff4b00;
+      animation: blast .85s ease-out forwards;
+    }
+    .blast::before, .blast::after {
+      content: ""; position: absolute; inset: -28px; border-radius: 50%;
+      background: radial-gradient(circle, #fff6b0 0 12%, #ffb000 25%, #ff4b00 48%, transparent 70%);
+      animation: fireball .9s ease-out forwards;
+    }
+    .blast::after { inset: -65px; opacity: .7; animation-delay: .08s; }
+    .flame {
+      position: absolute; left: 50%; bottom: 50%; width: 110px; height: 190px;
+      transform: translateX(-50%); border-radius: 50% 50% 35% 35%;
+      background: linear-gradient(to top, #ff2d00, #ff8a00 48%, #ffe66b 78%, transparent);
+      filter: blur(5px); animation: flames .8s ease-out forwards;
+    }
+    .spark {
+      position: absolute; left: 50%; top: 50%; width: 7px; height: 24px;
+      border-radius: 50%; background: #ff8a00; box-shadow: 0 0 10px #ff3d00;
+      transform: rotate(var(--angle)); animation: spark .8s ease-out forwards;
+    }
+    @keyframes blast {
+      0% { transform: scale(.1); opacity: 0; }
+      25% { transform: scale(1.6); opacity: 1; }
+      100% { transform: scale(0); opacity: 0; }
+    }
+    @keyframes fireball {
+      0% { transform: scale(.1); opacity: 1; }
+      100% { transform: scale(3.5); opacity: 0; }
+    }
+    @keyframes flames {
+      0% { transform: translateX(-50%) scale(.2); opacity: 1; }
+      100% { transform: translateX(-50%) scale(2.1); opacity: 0; }
+    }
+    @keyframes spark {
+      0% { translate: 0 0; opacity: 1; }
+      100% { translate: 0 -190px; opacity: 0; }
+    }
     .after p { font-size: 14px; }
   </style>
 </head>
@@ -70,7 +115,7 @@
     </section>
     <p class="hint">Una calculadora simple. Nada más.</p>
   </main>
-  <div class="after" id="after" hidden>
+  <div class="explosion" id="explosion" hidden aria-hidden="true"><div class="flame"></div><div class="blast"></div></div>\n  <div class="after" id="after" hidden>
     <p>La suma destruyó la calculadora.</p>
     <button class="again visible" id="again">Volver a construir</button>
   </div>
@@ -78,7 +123,7 @@
     const calculator = document.getElementById('calculator');
     const display = document.getElementById('display');
     const after = document.getElementById('after');
-    const again = document.getElementById('again');
+    const again = document.getElementById('again');\n    const explosion = document.getElementById('explosion');
     let current = '0', previous = null, operator = null, fresh = false;
 
     function render() { display.textContent = current; }
